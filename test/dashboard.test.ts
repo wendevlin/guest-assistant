@@ -101,6 +101,30 @@ describe("validate", () => {
     expect(rules).toEqual(["dynamic-card", "energy-card", "dynamic-card", "dynamic-card", "missing-entities"]);
   });
 
+  test("hides cards and badges that read the energy preferences without an energy- prefix", () => {
+    const energy = ["power-sankey", "power-sources-graph", "water-sankey", "water-flow-sankey", "gas-sankey", "gas-flow-sankey"];
+    const issues = validate({
+      views: [
+        {
+          badges: [{ type: "power-total" }, { type: "water-total" }, { type: "gas-total" }, { type: "entity", entity: "sensor.power" }],
+          cards: [
+            ...energy.map((type) => ({ type })),
+            { type: "home-summary", summary: "energy" },
+            // Other summaries do not read the energy preferences.
+            { type: "home-summary", summary: "light" },
+          ],
+        },
+      ],
+    });
+    expect(issues.map((x) => [x.rule, x.path])).toEqual([
+      ["energy-card", "$.views[0].badges[0]"],
+      ["energy-card", "$.views[0].badges[1]"],
+      ["energy-card", "$.views[0].badges[2]"],
+      ...energy.map((_, i) => ["energy-card", `$.views[0].cards[${i}]`]),
+      ["energy-card", "$.views[0].cards[6]"],
+    ]);
+  });
+
   test("rejects actions without entity targets or with area/device targets", () => {
     const rules = validate({
       views: [

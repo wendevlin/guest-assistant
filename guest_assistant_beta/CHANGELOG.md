@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0-beta.8
+
+- Guests see the release notes of update entities again on Home Assistant 2026.12.
+- The new timer list card works for guests: they see the timers of a timer list on their dashboard and can start, pause, cancel and change them.
+- Cards and badges that take their entities from the energy settings are hidden from guests and listed as issues on the admin page, as energy cards already were: the power, water and gas Sankey cards, the power sources graph, the power, water and gas total badges and the home summary card for energy. Before, guests saw them empty.
+
 ## 0.10.0-beta.7
 
 - The guest page is built on the Home Assistant 2026.12.0b2 frontend, meant for that Home Assistant beta; on an older Home Assistant some cards may not work.

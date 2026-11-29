@@ -31,6 +31,24 @@ export interface Sanitized {
 const NON_ENTITY_TARGET_KEYS = ["area_id", "device_id", "label_id", "floor_id"];
 /** Card types that pick entities at runtime instead of listing them. */
 const DYNAMIC_CARD_TYPES = new Set(["area", "iframe"]);
+/**
+ * Cards and badges besides the `energy-*` ones that take their entities from
+ * the energy preferences (`energy/get_prefs`, denied for guests) instead of
+ * their config. The `home-summary` card does so with `summary: energy`.
+ */
+const ENERGY_TYPES = new Set([
+  "power-sankey",
+  "power-sources-graph",
+  "water-sankey",
+  "water-flow-sankey",
+  "gas-sankey",
+  "gas-flow-sankey",
+  "power-total",
+  "water-total",
+  "gas-total",
+]);
+const readsEnergyPrefs = (type: string, node: Obj) =>
+  type.startsWith("energy-") || ENERGY_TYPES.has(type) || (type === "home-summary" && node.summary === "energy");
 /** Card types that need an explicit entity list to be analysable. */
 const NEEDS_ENTITIES = new Set(["logbook", "history-graph", "statistics-graph", "statistic", "map"]);
 const IMAGE_PREFIXES = ["media-source://", "/local/", "/api/image/serve/", "http://", "https://", "data:image/"];
@@ -160,7 +178,7 @@ function checkElement(node: Obj, path: string): Violation[] {
       out.push(v("custom-card", path, `Custom element "${type}" cannot be analysed`));
     } else if (DYNAMIC_CARD_TYPES.has(type)) {
       out.push(v("dynamic-card", path, `Card type "${type}" is not allowed on guest dashboards`));
-    } else if (type.startsWith("energy-")) {
+    } else if (readsEnergyPrefs(type, node)) {
       out.push(v("energy-card", path, `Energy card "${type}" reads energy preferences for all sources`));
     } else if (NEEDS_ENTITIES.has(type) && !hasExplicitEntities(node)) {
       out.push(v("missing-entities", path, `Card type "${type}" must list its entities explicitly`));
