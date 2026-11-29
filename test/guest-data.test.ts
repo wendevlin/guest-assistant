@@ -214,6 +214,30 @@ describe("features the guest UI would offer but the proxy denies", () => {
     expect(notes({ entity_id: "update.supervisor" })).toBe("reject");
     expect(notes({ entity_id: "light.kitchen" })).toBe("reject");
     expect(notes({ entity_id: "update.core", extra: 1 })).toBe("reject");
+    // HA 2026.12+ asks for the release notes' messages in the guest's language.
+    expect(notes({ entity_id: "update.core", language: "de" })).toBe("forward");
+    expect(notes({ entity_id: "update.core", language: ["de"] })).toBe("reject");
+    expect(notes({ entity_id: "update.supervisor", language: "de" })).toBe("reject");
+  });
+
+  test("timers of timer_list entities on the dashboard", () => {
+    const d = dashboard(cards({ type: "timer-list", entity: "timer_list.kitchen" }, { type: "tile", entity: "light.kitchen" }));
+    const verdict = (msg: Obj) => evaluate({ id: 1, ...msg }, ctx(d)).kind;
+    const subscribe = (entity_id: string) => verdict({ type: "timer_list/item/subscribe", entity_id });
+    expect(subscribe("timer_list.kitchen")).toBe("forward");
+    expect(subscribe("timer_list.office")).toBe("reject");
+    expect(subscribe("light.kitchen")).toBe("reject");
+    expect(verdict({ type: "timer_list/item/subscribe", entity_id: "timer_list.kitchen", extra: 1 })).toBe("reject");
+
+    const call = (service: string, service_data: Obj, entity_id = "timer_list.kitchen") =>
+      verdict({ type: "call_service", domain: "timer_list", service, service_data, target: { entity_id } });
+    expect(call("create_timer", { duration: { minutes: 5 }, name: "Pasta" })).toBe("forward");
+    expect(call("add_time", { timer_id: "01HZ8", duration: { minutes: 1 } })).toBe("forward");
+    expect(call("cancel_timer", { timer_id: "01HZ8" })).toBe("forward");
+    expect(call("create_timer", { duration: { minutes: 5 } }, "timer_list.office")).toBe("reject");
+    // Answers only with return_response, which guests may not ask for.
+    expect(call("get_timers", {})).toBe("reject");
+    expect(call("create_timer", { duration: "{{ 5 }}" })).toBe("reject");
   });
 
   test("media players do not announce browse media, in every state format", () => {

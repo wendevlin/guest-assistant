@@ -57,6 +57,7 @@ Browser ──► guest-assistant (Bun) ──► Home Assistant
 | Conditions | `subscribe_condition` (visibility and conditional cards, evaluated by HA) only with conditions written on the dashboard, or `state`/`numeric_state` on allowed entities; combined with `and`/`or`/`not` as the frontend groups them. HA only answers true or false. Template, device, zone, sun and other conditions work as in HA, because the admin wrote them. The admin page lists the condition types each dashboard uses; `user` and `location` conditions never match a guest |
 | Registries | entity/device registries reduced to allowed entities and their devices, without identifiers such as `unique_id`, MAC addresses or serial numbers |
 | Update entities | release notes of `update` entities on the dashboard |
+| Timer lists | timers of `timer_list` entities on the dashboard (`timer_list/item/subscribe`, HA 2026.12+), and creating, pausing, cancelling and changing them |
 | Maps | map tiles through HA's tile proxy (`map_tiles/access_token`, `/api/map_tiles/*`) |
 | Config | location, URLs and Assist are hidden |
 | User data | never read from or written to the proxy's HA user: `language` is picked on the guest's device, `theme` is unset, so guests get HA's default theme and the themes set on the dashboard and its views, with dark mode following the device |
@@ -95,7 +96,8 @@ path inside the config, and the admin gets a persistent notification in HA.
 |---|---|
 | `strategy` on view level | cards are generated client-side from *all* states; the view is hidden |
 | `custom:*` cards, rows, badges, features | unknown semantics (e.g. `auto-entities`) |
-| `area`, `iframe`, `energy-*` cards, `map` with `geo_location_sources` | show entities dynamically or embed foreign content |
+| `area`, `iframe` cards, `map` with `geo_location_sources` | show entities dynamically or embed foreign content |
+| `energy-*`, `power-sankey`, `power-sources-graph`, `water-sankey`, `water-flow-sankey`, `gas-sankey`, `gas-flow-sankey` cards, `power-total`, `water-total`, `gas-total` badges, `home-summary` with `summary: energy` | take their entities from the energy preferences, which cover all sources and which guests cannot read |
 | `logbook`, `history-graph`, `statistics-graph`, `statistic`, `map` without explicit `entities`/`entity` | would show everything |
 | `call-service`/`perform-action` with `area_id`/`device_id`/`label_id`/`floor_id` or without an entity target | cannot be mapped to the allowlist |
 | templates outside markdown `content` and conditions | cannot be allowlisted |

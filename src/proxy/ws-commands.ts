@@ -213,6 +213,8 @@ const ENTITY_SERVICES: Record<string, readonly string[]> = {
   button: ["press"],
   counter: ["increment", "decrement", "reset", "set_value"],
   timer: ["start", "pause", "cancel", "finish", "change"],
+  // get_timers is left out: it only answers with return_response.
+  timer_list: ["create_timer", "pause_timer", "unpause_timer", "cancel_timer", "finish_timer", "add_time", "subtract_time", "remove_timer"],
   todo: ["add_item", "update_item", "remove_item", "remove_completed_items"],
   scene: ["turn_on"],
   script: ["turn_on", "turn_off", "toggle"],
@@ -616,8 +618,19 @@ export const COMMANDS: Record<string, CommandSpec> = {
       return requireEntity("entity_id", "weather")(msg, ctx);
     },
   },
-  // more-info of update entities with the RELEASE_NOTES feature
-  "update/release_notes": { fields: ["entity_id"], validate: requireEntity("entity_id", "update") },
+  // more-info of update entities with the RELEASE_NOTES feature. Since HA
+  // 2026.12 the frontend sends `language` for the translated messages that
+  // come with the notes; the answer names no other entities.
+  "update/release_notes": {
+    fields: ["entity_id", "language"],
+    validate: (msg, ctx) => {
+      if (msg.language !== undefined && typeof msg.language !== "string") return reject("language must be a string");
+      return requireEntity("entity_id", "update")(msg, ctx);
+    },
+  },
+  // timer-list card and more-info (HA 2026.12+): a snapshot of the list's
+  // timers, then their changes. Timers carry their own ids, not entity ids.
+  "timer_list/item/subscribe": { fields: ["entity_id"], subscription: true, validate: requireEntity("entity_id", "timer_list") },
 
   // Templates & media
   render_template: {
