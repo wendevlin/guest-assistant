@@ -105,7 +105,14 @@ export const LINKS_DASHBOARD: Obj = {
         { type: "media-control", entity: "media_player.tv" },
       ],
     },
-    { path: "sub", subview: true, cards: [{ type: "tile", entity: "light.bedroom" }] },
+    {
+      path: "sub",
+      subview: true,
+      cards: [
+        { type: "tile", entity: "light.bedroom" },
+        { type: "picture", image: { media_content_id: "media-source://media_source/local/wlan.png" } },
+      ],
+    },
   ],
 };
 
@@ -124,6 +131,8 @@ export interface MockHA {
   restServiceCalls: Array<{ path: string; body: string }>;
   /** requests to the public static paths, with the authorization header they carried */
   publicRequests: Array<{ path: string; authorization: string | null }>;
+  /** requests to local media (/media/…), with the authorization header they carried */
+  mediaRequests: Array<{ path: string; authorization: string | null }>;
   dashboards: Map<string, Obj>;
   /** push an event to every subscription of that event type */
   emitEvent(eventType: string, data: Obj): void;
@@ -146,6 +155,7 @@ export function startMockHA(port = 0): MockHA {
   const serviceCalls: Obj[] = [];
   const restServiceCalls: Array<{ path: string; body: string }> = [];
   const publicRequests: Array<{ path: string; authorization: string | null }> = [];
+  const mediaRequests: Array<{ path: string; authorization: string | null }> = [];
   const dashboards = new Map<string, Obj>([
     ["guest-dash", GUEST_DASHBOARD],
     ["bad-dash", AUTO_ENTITIES_DASHBOARD],
@@ -262,6 +272,13 @@ export function startMockHA(port = 0): MockHA {
       if (["/static/", "/local/", "/hacsfiles/"].some((p) => url.pathname.startsWith(p))) {
         publicRequests.push({ path: url.pathname, authorization: req.headers.get("authorization") });
         return new Response("static-asset");
+      }
+      // Like HA's LocalMediaView: a bearer token, or a signature for exactly this path.
+      if (url.pathname.startsWith("/media/")) {
+        mediaRequests.push({ path: `${url.pathname}${url.search}`, authorization: req.headers.get("authorization") });
+        const signed = url.searchParams.get("authSig") === `sig:${url.pathname}`;
+        if (!signed && req.headers.get("authorization") !== `Bearer ${MOCK_TOKEN}`) return new Response("Unauthorized", { status: 401 });
+        return new Response(`media ${url.pathname}`, { headers: { "content-type": "image/png" } });
       }
       if (req.headers.get("authorization") !== `Bearer ${MOCK_TOKEN}`) {
         return new Response("Unauthorized", { status: 401 });
@@ -475,6 +492,11 @@ export function startMockHA(port = 0): MockHA {
           case "auth/sign_path":
             deliver(ws, result(id, { path: `${String(msg.path)}?authSig=signed` }));
             return;
+          case "media_source/resolve_media": {
+            const path = `/media/local/${String(msg.media_content_id).replace("media-source://media_source/local/", "")}`;
+            deliver(ws, result(id, { url: `${path}?authSig=sig:${path}`, mime_type: "image/png" }));
+            return;
+          }
           case "camera/stream":
             deliver(ws, result(id, { url: `/api/hls/token-${String(msg.entity_id)}/master_playlist.m3u8` }));
             return;
@@ -506,6 +528,7 @@ export function startMockHA(port = 0): MockHA {
     serviceCalls,
     restServiceCalls,
     publicRequests,
+    mediaRequests,
     dashboards,
     unanswered,
     emitEvent(eventType, data) {

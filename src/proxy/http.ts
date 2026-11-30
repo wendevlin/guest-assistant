@@ -91,6 +91,17 @@ export function createHttpRoutes(endpoint: () => HaEndpoint | null, requireGuest
   const passthrough = (base: string) => guarded(under(base), (req, _dashboard, target) => proxy(req, target, { authenticate: true }));
 
   /**
+   * Local media (`/media/local/…`) as `media_source/resolve_media` hands it
+   * out: a path HA signed (`authSig`). Forwarded without the proxy's token, so
+   * HA checks the signature itself and serves only the exact path it signed.
+   * Guests get such paths only for the media sources written on their
+   * dashboard; with the token, any file in HA's media folders would be open.
+   */
+  const signedMedia = guarded(under("/media"), async (req, _dashboard, target) =>
+    new URL(req.url).searchParams.has("authSig") ? proxy(req, target, { authenticate: false }) : new Response("Forbidden", { status: 403 }),
+  );
+
+  /**
    * `<base>/<entity_id>` for an entity on the guest's dashboard; nothing below
    * or beside it. `filter`, if given, rewrites HA's JSON answer.
    */
@@ -171,6 +182,8 @@ export function createHttpRoutes(endpoint: () => HaEndpoint | null, requireGuest
     // Map tiles, glyphs and sprites through HA's tile proxy (map card, person
     // more-info); requests carry the map_tiles/access_token token.
     "/api/map_tiles/*": GET(passthrough("/api/map_tiles")),
+    // Local media of `media-source://media_source/…` images, signed by HA.
+    "/media/*": GET(signedMedia),
     // Public in HA as well (www/ folder, static frontend assets). HACS files
     // are not offered: lovelace resources are answered empty, so the guest
     // UI never loads custom cards.
