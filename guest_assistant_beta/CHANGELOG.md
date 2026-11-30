@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0-beta.9
+
+- The guest page is built on the Home Assistant 2026.12.0b2 frontend, meant for that Home Assistant beta; on an older Home Assistant some cards may not work.
+- The guest page fits the screen on phones again; since 0.10.0-beta.7 it was shown at desktop width and looked tiny.
+
 ## 0.10.0-beta.8
 
 - Guests see the release notes of update entities again on Home Assistant 2026.12.
