@@ -499,6 +499,7 @@ attributes are mapped to the components' `data-*` variants in `src/app.css`.
 - `GET /api/auth/hass-token` → `{ access_token, refresh_token, expires_in, dashboard_url_path }`
 - `WS /api/websocket` (HA-compatible handshake with the hass-token)
 - `GET /api/states`, `/api/states/:entity_id`, `/api/camera_proxy/:entity_id`, `/api/camera_proxy_stream/:entity_id`, `/api/image_proxy/:entity_id`, `/api/media_player_proxy/:entity_id`, `/api/calendars/:entity_id`, `/api/history/period…`, `/api/logbook…`, `/api/hls/*`, `/api/image/serve/*`, `/api/brands/*`, `/api/tts_proxy/*`, `/api/map_tiles/*`
+- `GET /media/*` (local media of `media-source://` images, only with the `authSig` that `media_source/resolve_media` returned; forwarded without the proxy's token, so Home Assistant checks the signature and serves only the path it signed)
 - `GET /static/*`, `/local/*` (public, as in HA)
 - `GET /manifest.json` (public, the build's manifest with the app name set on the admin page), `/sw.js` (the build's service worker, or one that removes itself), `/build.json` (id of the frontend build)
 - `GET /api/guest-assistant/session` → `{ name, dashboard_url_path }` (cookie or token; the guest page uses it in the companion app, where it has no cookie)

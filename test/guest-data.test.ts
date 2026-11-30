@@ -373,6 +373,36 @@ describe("through the proxy", () => {
     }
   });
 
+  test("local media of dashboard images, only as HA signed it and never with the proxy's token", async () => {
+    const ws = new GuestWs(env.wsUrl);
+    expect((await ws.auth(token)).type).toBe("auth_ok");
+    // The picture card's image on links-dash (sub view)
+    const resolved = await ws.send({ type: "media_source/resolve_media", media_content_id: "media-source://media_source/local/wlan.png" });
+    const url = (resolved.result as { url: string }).url;
+    expect(url).toBe("/media/local/wlan.png?authSig=sig:/media/local/wlan.png");
+    expect((await ws.send({ type: "media_source/resolve_media", media_content_id: "media-source://media_source/local/secret.png" })).success).toBe(false);
+    ws.close();
+
+    const before = env.ha.mediaRequests.length;
+    const image = await fetch(`${env.url}${url}`, { headers: { cookie } });
+    expect(image.status).toBe(200);
+    expect(await image.text()).toBe("media /media/local/wlan.png");
+    // HA checked the signature; the proxy did not vouch with its token.
+    expect(env.ha.mediaRequests.slice(before)).toEqual([{ path: url, authorization: null }]);
+
+    // A signature only opens the path it was made for.
+    expect((await fetch(`${env.url}/media/local/secret.png?authSig=sig:/media/local/wlan.png`, { headers: { cookie } })).status).toBe(401);
+    // Without a signature or without a guest session, HA is not asked.
+    const reached = env.ha.mediaRequests.length;
+    expect((await fetch(`${env.url}/media/local/secret.png`, { headers: { cookie } })).status).toBe(403);
+    expect((await fetch(`${env.url}${url}`)).status).toBe(401);
+    for (const target of ["/media/../api/states?authSig=x", "/media/%2e%2e/api/states?authSig=x"]) {
+      const res = await rawGet(env.url, target, { cookie });
+      expect({ target, status: res.status }).toEqual({ target, status: 404 });
+    }
+    expect(env.ha.mediaRequests.length).toBe(reached);
+  });
+
   test("HACS files are not served", async () => {
     const before = env.ha.publicRequests.length;
     expect((await fetch(`${env.url}/hacsfiles/card.js`, { headers: { cookie } })).status).toBe(404);
