@@ -271,9 +271,6 @@ keep running the version they loaded until they are reloaded once.
 
 ### Guests using the companion app
 
-> Available in Guest Assistant Beta (see [Beta app](#beta-app)); it comes
-> to the stable app with 0.9.0.
-
 The Home Assistant companion apps (iOS and Android) are a web view around
 the frontend plus a native part that talks to a few server endpoints. With
 "Allow the companion app" switched on (Settings tab, **off by default**),
@@ -311,10 +308,9 @@ endpoint below answers 404.
 - **Discovery** ("Show in the app's server list on this network"): the proxy
   announces itself like HA via mDNS (`_home-assistant._tcp`, under the app
   name, with its own `uuid`), so the apps list it next to the real Home
-  Assistant. Needs multicast: host networking in Docker. Guest Assistant
-  Beta (the HA app) runs with host networking; its guest port is therefore
-  an option on its Configuration tab, and the Supervisor picks its ingress
-  port.
+  Assistant. Needs multicast: host networking in Docker. Both HA apps
+  run with host networking; their guest port is therefore an option on the
+  Configuration tab, and the Supervisor picks their ingress port.
 - The apps pick features by the reported HA version (the JavaScript bridge,
   `frontend/loaded`). Keep the pinned guest frontend close to the HA
   version.

@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.10.0
+
+Everything from the 0.9.0 and 0.10.0 betas comes to the stable app.
+
+**Before you update:** the app now uses host networking, so the guest port
+is set on the Configuration tab under "Guest port" instead of under
+"Network". It stays 3123. If you had changed it under "Network", set your
+port again under "Guest port" after the update and restart the app,
+otherwise guests find the guest page on 3123.
+
+- The guest page is built on the Home Assistant 2026.12.0 frontend.
+- Guests can use the Home Assistant companion app. Switch on "Allow the
+  companion app" on the Settings tab: guests then add Guest Assistant as a
+  server in the app, sign in with their guest account and see their
+  dashboard there, including camera pictures, live streams and media
+  player covers. Sensors, location and notifications from the app are not
+  used. It is off by default, because Guest Assistant then answers the app
+  like a Home Assistant server would.
+- Widgets, device controls and watch faces of the app can be allowed per
+  dashboard (Dashboards tab, "Widgets in the companion app"). They only
+  offer the entities of that dashboard.
+- "Show in the app's server list on this network" announces Guest Assistant
+  on the local network, so the app lists it under the app name. The
+  Settings tab also shows a link that opens the app with Guest Assistant
+  filled in.
+- A guest's companion app logins have their own view on the Guests tab
+  ("Companion apps"), with the app version and when each device signed in.
+  "Sign out" asks first: the app on that device has to sign in again, the
+  guest account stays.
+- Guests can get a login link on the Guests tab: it signs them in without
+  username and password, as often as needed, while the account is active.
+  "New link" or "Remove link" stops the old one. Turn it into a QR code with
+  any QR tool.
+- "Switch off automatically" on a guest switches the account off at a date
+  and time you pick, for example after a babysitting evening. The guest is
+  signed out right then.
+- On a phone the Guests tab of the admin page is a list like the Dashboards
+  tab: tap a guest to see its details and buttons. Copying a login link
+  works when the admin page is opened over plain http too.
+- Guests see the release notes of update entities again, and the new timer
+  list card works for them: they can start, pause, cancel and change the
+  timers on their dashboard.
+- Cards and badges that take their entities from the energy settings are
+  hidden from guests and listed as issues on the admin page, as energy cards
+  already were: the power, water and gas Sankey cards, the power sources
+  graph, the power, water and gas total badges and the home summary card for
+  energy. Before, guests saw them empty.
+- Pictures from Home Assistant's media folder
+  (`media-source://media_source/local/…`) show on guest dashboards. Before,
+  guests got an empty card.
+- A port that is already in use no longer crashes the app: the admin page
+  and a notification in Home Assistant say which port and how to change it.
+
 ## 0.8.4
 
 - The guest page is built on the Home Assistant 2026.11.3 frontend.

@@ -4,7 +4,7 @@
 # line, so the Supervisor builds the Dockerfile on the device.
 name: Guest Assistant
 description: Give guests their own login to exactly one dashboard
-version: "0.8.4"
+version: "0.10.0"
 slug: guest_assistant
 url: https://github.com/wendevlin/guest-assistant
 arch:
@@ -13,17 +13,21 @@ arch:
 init: false
 startup: application
 # Admin page inside HA; the app checks itself that the user is an administrator.
+# 0: the Supervisor picks a free port, so it never collides on the host network.
 ingress: true
-ingress_port: 8099
+ingress_port: 0
 panel_icon: mdi:home-account
 panel_title: Guest Assistant
 panel_admin: true
-# Port guests open. It is not behind HA's login. The host port can be changed
-# on the app's Configuration tab under "Network"; inside the container it stays 3123.
-ports:
-  3123/tcp: 3123
-ports_description:
-  3123/tcp: Guest page (port guests open, not behind the HA login)
+# Host networking, so Guest Assistant can announce itself to the Home Assistant
+# companion apps on the local network (mDNS; off unless the admin switches it
+# on). The guest port opens directly on the host, so it is an option below
+# instead of a port mapping. It is not behind HA's login.
+host_network: true
+options:
+  port: 3123
+schema:
+  port: port
 # Lets the app create its own non-admin HA user through the Supervisor.
 homeassistant_api: true
 hassio_api: true
