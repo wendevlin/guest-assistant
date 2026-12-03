@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0-beta.11
+
+- The guest page is built on the Home Assistant 2026.12.0 frontend.
+
 ## 0.10.0-beta.10
 
 - Pictures from Home Assistant's media folder (`media-source://media_source/local/…`) show on guest dashboards. Before, guests got an empty card.
