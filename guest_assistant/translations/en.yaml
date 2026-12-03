@@ -1,0 +1,6 @@
+configuration:
+  port:
+    name: Guest port
+    description: >-
+      Port guests open on your Home Assistant machine. No other app may use
+      it; Guest Assistant Beta uses 3124. Restart the app after a change.
