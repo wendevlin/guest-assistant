@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+
+- The guest page is built on the Home Assistant 2026.12.0 frontend.
+
 ## 0.10.0
 
 Everything from the 0.9.0 and 0.10.0 betas comes to the stable app.
