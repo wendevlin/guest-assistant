@@ -78,14 +78,16 @@ jobs:
             exit 0
           fi
           # The newest release of the channel; the notes say which one it is
-          # ("Channel: beta"). The announced one when there is one.
+          # ("Channel: beta"). The announced one when there is one. "Newest"
+          # by publish time: GitHub lists releases by the date of the tagged
+          # commit, and a cherry-picked commit keeps its older author date.
           if [ "$EVENT" = repository_dispatch ] && [ -n "$RELEASE" ]; then
             filter=".tag_name == \"$RELEASE\""
           else
             filter="(.body // \"\") | test(\"(?m)^Channel: $CHANNEL\\\\s*$\")"
           fi
           release=$(gh api "repos/$FRONTEND_REPO/releases?per_page=50" \
-            --jq "[.[] | select(.draft | not) | select($filter)][0]")
+            --jq "[.[] | select(.draft | not) | select($filter)] | sort_by(.published_at) | last")
           [ -n "$release" ] && [ "$release" != null ] || { echo "No $CHANNEL release found" >&2; exit 1; }
           field() { printf '%s' "$release" | jq -r ".body // \"\"" | sed -n "s/^$1: *\\([^ ]*\\) *\$/\\1/p" | head -n 1; }
           {
