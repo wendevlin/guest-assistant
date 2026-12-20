@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.3
+
+- The guest page is built on the Home Assistant 2026.12.3 frontend.
+
 ## 0.10.2
 
 - The guest page is built on the Home Assistant 2026.12.1 frontend.
